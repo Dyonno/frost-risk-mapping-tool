@@ -1,7 +1,48 @@
 ---
 name: geoskill-frost-risk-mapping
-description: '霜冻风险制图：由日最低温时序与 DEM 做高程递减率、冷空气湖（TPI 洼地）与坡向地形修正，逐像元统计霜冻频率/霜冻日数、初霜日、终霜日与无霜期，并分级霜冻风险。Frost risk mapping: terrain-corrected min-temperature (lapse rate, cold-air pooling via TPI, aspect) with frost frequency, first/last frost date, frost-free period and risk classification. 输出霜冻风险/无霜期/频率 GeoTIFF + 统计 JSON。'
+description: Australian broadacre frost risk mapping development specification and legacy implementation reference.
 ---
+
+# Australian Frost Risk Mapper — development specification (2026-12-05)
+
+**Status:** Proposed design, not implemented or validated. This section supersedes legacy methodology as the development target; legacy instructions below describe current code only. Preserve MIT attribution and existing implementation as baseline. No real farm data in this public repository.
+
+## Objective and scope
+Map persistent terrain susceptibility and historical meteorological frost exposure at sub-paddock scale for Australian broadacre farming, initially WA. Keep standalone, interoperable with Management Zone Builder. Crop injury and yield attribution are later optional modules, not inferred from temperature or NDVI alone.
+
+## Inputs
+- Required for terrain mode: georeferenced bare-earth DEM with vertical units metres, farm/paddock polygons, buffered surrounding terrain. Prefer 5–10 m or better where available; document accuracy, native resolution and provenance.
+- Historical exposure: dated daily minimum air temperature from SILO, BOM, DPIRD or user station CSV; station coordinates, elevations, sensor height, screen/exposure, time zone and observation-day convention. Optional wind, humidity, cloud/radiation and satellite land-surface temperature (distinct from air temperature).
+- Calibration: multiple quality-controlled simultaneous logger series across ridges, slopes, hollows and drainage outlets, plus reference station; optional crop-height measurements separately identified. Reserve independent locations and nights for validation.
+- Optional later: cleaned yield, vegetation indices, crop/variety, sowing and phenology, field damage observations. Never require these for terrain mapping.
+
+## Scientific methodology
+1. Harmonise CRS, affine grid, units, bounds and masks; explicitly reproject/resample where needed, never assume equal array shape means alignment. Default configurable projected metric grid (WA pilot GDA2020/MGA zone 50 EPSG:7850); support exact supplied 12 m grid, with effective model resolution clearly stated. Derive terrain before clipping to fields, use a buffer at least as large as largest neighbourhood and test sensitivity to boundary.
+2. Compute elevation, relative elevation/TPI and elevation standard deviation at candidate physical radii (e.g. 100, 300, 700, 1000 m), slope, curvature, depression depth, outlet/connectivity, terrain shelter and potential cold-air pathways. Radii are candidate design choices, not validated coefficients. Hydrological flow is only a proxy for cold-air drainage; compare open valleys versus enclosed hollows. Aspect/solar exposure optional and hemisphere-aware; retain only if supported.
+3. Uncalibrated terrain-only mode: transparent relative susceptibility index or ranks, with documented weights, sensitivity and low-confidence label; no claims of absolute temperature or event probability. Regional daily weather may be reported separately as regional exposure. Any downscaled estimates without local calibration must be explicitly experimental and require documented transferable coefficients and source elevation; otherwise withhold pixel-level absolute exposure.
+4. Calibrated mode: predict nightly local air temperature or deviation from reference station using terrain features and nightly weather covariates. Compare simple regularised regression baseline with MARS (multivariate adaptive regression splines) and other justified models. Permit inversions and weather-dependent terrain effects; do not impose fixed 6.5 C/km lapse rate or universal pooling/aspect coefficients. Account for background grid elevation and avoid double correction. Gobbett et al. demonstrated farm-scale 30 m mapping using logger calibration, elevation and elevation variability; reproduce methodology only when sufficient detail/data available, not assumed transferable accuracy.
+5. Validate on withheld spatial groups and whole frost nights/seasons; avoid random pixel leakage. Report bias, MAE, RMSE, threshold precision/recall/F1, false negatives, calibration and spatial residuals, stratified by frost severity. Compare against uncorrected regional/station baseline. Quantify uncertainty from observations, terrain, model and historical extrapolation; flag out-of-domain cells/nights. Do not advertise operational accuracy until independent WA validation. Use uncertainty intervals only if calibrated.
+6. Historical analysis: configurable default 30 complete years where available; retain actual dates and missingness, leap years and local observation-day definitions. Calculate annual and monthly/seasonal counts and probability of at least one threshold event, conditional on valid years; configurable 2, 0, -2 C thresholds as meteorological indicators, not universal injury thresholds. Calculate last spring frost per year and distributions; distinguish no events from no data. Historical frequency is not future forecast. Crop-stage windows and APSIM-based injury models deferred pending validation.
+
+## Outputs
+GeoTIFF/COG layers: terrain susceptibility 0–100 (relative, not probability), terrain covariates, confidence/data coverage, optional calibrated daily Tmin and uncertainty, mean annual threshold nights, seasonal event probability, spring last-frost quantiles; paddock GeoPackage/CSV summaries with area-weighted class fractions, counts and missing coverage. User-configurable classes, not legacy arbitrary frequency bands. Manifest: sources, licensing, units, CRS, transform, dates, model version, parameters, validation metrics, uncertainty and effective resolution. Provide local CLI first, optional desktop UI later. No silent uploads.
+
+## Priorities and acceptance tests
+P0: prohibit implicit synthetic inputs in real runs; synthetic mode explicit and labelled; honour correction=none; missing DEM is error for terrain mode; no-data stays masked (never zero risk); validate temperature units, dates, CRS, transforms, dimensions, DEM masks, and output georeferencing. Test mismatched grids, southern/northern aspect, missing dates, all-missing pixels, flat/sloping terrain, open/closed valleys, projected and geographic sources.
+P1: terrain feature engine, buffered processing, aligned grid and terrain-only outputs; weather ingestion with provenance, local date alignment, configurable thresholds, seasonal/yearly summaries. Use tiled/chunked processing for multi-decade histories; tests for leap years, missing data, year boundaries and reproducibility.
+P2: calibrated model training and independent evaluation, logger import, uncertainty and historical reconstruction. Pilot on WA farm with observed frost events; document performance and limitations.
+P3: optional crop phenology, NDVI/yield comparison and damage modelling; distinguish association from causation, validate against independent field observations; separate susceptibility, exposure and damage products.
+Keep baseline scripts untouched during specification phase; add regression tests before changes. Document decisions and evidence; do not claim tests run unless actually executed.
+
+## References
+- Gobbett et al. (2021), Minimum temperature mapping augments Australian grain farmers’ knowledge of frost, Agricultural and Forest Meteorology 304–305, 108422. https://www.sciencedirect.com/science/article/pii/S0168192321001052
+- CSIRO, Frost modelling (updated 2025): https://www.csiro.au/en/work-with-us/industries/agriculture/securing-our-agrifood-systems/climate-mitigation-and-adaptation-in-agriculture/frost-modelling
+- FAHMA project context (2026 Perth GRDC update reporting; research direction, not a validated implementation specification): https://www.graincentral.com/news/grdc-update-satellites-reveal-crunch-times-for-frost/
+- SILO climate data and CC BY 4.0: https://www.longpaddock.qld.gov.au/silo/
+- BOM daily gridded temperatures (~5 km): https://www.bom.gov.au/climate/how/newproducts/IDCdtempgrids.shtml
+- DPIRD frost tools: https://library.dpird.wa.gov.au/fc_factsheets/13/
+
+## Legacy implementation documentation (reference only)
 
 # 霜冻风险制图 | Frost Risk Mapping
 
