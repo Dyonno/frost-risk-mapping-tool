@@ -36,7 +36,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 VERSION = "1.0.0"
-SKILL_NAME = "frost-risk-mapping"
+SKILL_NAME = "geoskill-frost-risk-mapping"
 
 # 默认气温直减率（°C/m）：约 6.5°C/km
 DEFAULT_LAPSE = 0.0065

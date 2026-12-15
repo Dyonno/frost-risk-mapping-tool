@@ -1,0 +1,10 @@
+-r requirements.txt
+requests>=2.31
+astral>=3.2
+shapely>=2
+pyproj>=3.5
+fiona>=1.9
+h5py>=3.9
+tzdata
+pytest>=8
+PyYAML>=6
