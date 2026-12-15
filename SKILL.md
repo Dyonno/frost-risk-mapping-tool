@@ -5,7 +5,7 @@ description: Australian broadacre frost risk mapping development specification a
 
 # Australian Frost Risk Mapper — development specification (2026-12-05)
 
-**Status:** Revised research-informed design; only an experimental multiscale relative-elevation baseline has been implemented, not validated. This section supersedes legacy methodology as the development target; legacy instructions below describe current code only. Preserve MIT attribution and existing implementation as baseline. No real farm data in this public repository.
+For current research see the [repository skills](AGENTS.md), [project decisions](docs/PROJECT_CONTEXT.md) and [runbook](docs/WORKFLOWS.md). Preserve the original MIT attribution and baseline. Keep property data private. This design remains experimental.
 
 ## Objective and scope
 Map persistent terrain susceptibility and historical meteorological frost exposure at sub-paddock scale for Australian broadacre farming, initially WA. Keep standalone, interoperable with Management Zone Builder. Crop injury and yield attribution are later optional modules, not inferred from temperature or NDVI alone.

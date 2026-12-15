@@ -1,5 +1,7 @@
 # Frost Risk Mapping (geoskill-frost-risk-mapping)
 
+Start with the [eight repository skills](AGENTS.md), [research decisions](docs/PROJECT_CONTEXT.md) and [workflow runbook](docs/WORKFLOWS.md) for Australian field research. The original mapper below remains a legacy baseline. Its local frost estimates have yet to be validated.
+
 > Frost risk mapping: terrain-corrected minimum temperature (lapse rate, cold-air pooling via TPI, aspect) with frost frequency, first/last frost date, frost-free period and risk classification. Outputs frost risk / frost-free period / frequency GeoTIFFs plus statistics JSON.
 
 ---

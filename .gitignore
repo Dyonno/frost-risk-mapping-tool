@@ -44,3 +44,12 @@ Thumbs.db
 # Review artifacts (not for release)
 README.md.orig
 REVIEW.md
+
+# Local-only observations, manifests and credentials
+private/
+.env
+.env.*
+.netrc
+_netrc
+.venv/
+.ruff_cache/
